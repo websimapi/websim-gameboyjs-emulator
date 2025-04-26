@@ -66,7 +66,7 @@ export class Gameboy {
         try {
             if (window.DebugLog) window.DebugLog.info("Creating Rom with readers: " + readers.length);
             
-            this.rom = new Rom(this);
+            this.rom = new Rom(this);  
             if (readers.length == 0) {
                 // add the default rom reader
                 if (window.DebugLog) window.DebugLog.info("No readers provided, creating default RomFileReader");

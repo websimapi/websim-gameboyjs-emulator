@@ -39,14 +39,17 @@ export class Memory {
     }
 
     setRomData(data) {
+        if (window.DebugLog) window.DebugLog.info("Setting ROM data to memory");
         this.rom = data;
         this.loadRomBank(0);
         this.mbc = MBC.getMbcInstance(this, this[0x147]);
         this.loadRomBank(1);
         this.mbc.loadRam(this.cpu.getGameName(), this.cpu.getRamSize());
+        if (window.DebugLog) window.DebugLog.success("ROM data loaded to memory");
     }
 
     loadRomBank(index) {
+        if (window.DebugLog) window.DebugLog.info("Loading ROM bank " + index);
         var start = index ? 0x4000 : 0x0;
         var romStart = index * 0x4000;
         for (var i = 0; i < this.banksize; i++) {

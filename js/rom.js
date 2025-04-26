@@ -58,7 +58,3 @@ function validate(data) {
     return result;
 }
 
-// Add to GameboyJS namespace
-var GameboyJS = window.GameboyJS || {};
-GameboyJS.Rom = Rom;
-window.GameboyJS = GameboyJS;

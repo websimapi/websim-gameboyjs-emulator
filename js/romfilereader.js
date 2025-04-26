@@ -102,7 +102,3 @@ export class RomFileReader {
         }
     }
 }
-
-// Add to GameboyJS namespace
-window.GameboyJS = window.GameboyJS || {};
-window.GameboyJS.RomFileReader = RomFileReader;
