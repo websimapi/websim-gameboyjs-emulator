@@ -15,6 +15,12 @@ export class RomFileReader {
                 statusElement.textContent = 'Loading ROM...';
             }
             
+            // Clear any previous error
+            const errorElement = document.getElementById('error');
+            if (errorElement) {
+                errorElement.classList.add('hide');
+            }
+            
             self.loadFromFile(e.target.files[0]);
         });
     }
@@ -63,6 +69,5 @@ export class RomFileReader {
 }
 
 // Add to GameboyJS namespace
-var GameboyJS = window.GameboyJS || {};
-GameboyJS.RomFileReader = RomFileReader;
-window.GameboyJS = GameboyJS;
+window.GameboyJS = window.GameboyJS || {};
+window.GameboyJS.RomFileReader = RomFileReader;

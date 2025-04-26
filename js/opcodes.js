@@ -182,7 +182,5 @@ export const cpuOps = {
 };
 
 // Add to GameboyJS namespace
-var GameboyJS = window.GameboyJS || {};
-GameboyJS.cpuOps = cpuOps;
-window.GameboyJS = GameboyJS;
-
+window.GameboyJS = window.GameboyJS || {};
+window.GameboyJS.cpuOps = cpuOps;

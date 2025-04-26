@@ -1,21 +1,39 @@
-// Ensure the GameboyJS namespace exists
+// Initialize the global GameboyJS namespace
 window.GameboyJS = window.GameboyJS || {};
 
-// Import necessary components
-import { Gameboy } from './gameboy.js';
+// Import all necessary components
+import { CPU } from './cpu.js';
+import { Screen } from './screen.js';
+import { GPU } from './gpu.js';
+import { Input } from './input.js';
+import { Keyboard } from './keyboard.js';
+import { Rom } from './rom.js';
 import { RomFileReader } from './romfilereader.js';
 import { RomDropFileReader } from './romdropfilereader.js';
+import { Gameboy } from './gameboy.js';
+import { Util } from './util.js';
+import { loadboot } from './boot.js';
 
-// Make sure these classes are available in the GameboyJS namespace
-window.GameboyJS.Gameboy = Gameboy;
+// Add all imported components to the GameboyJS namespace
+window.GameboyJS.CPU = CPU;
+window.GameboyJS.Screen = Screen;
+window.GameboyJS.GPU = GPU;
+window.GameboyJS.Input = Input;
+window.GameboyJS.Keyboard = Keyboard;
+window.GameboyJS.Rom = Rom;
 window.GameboyJS.RomFileReader = RomFileReader;
 window.GameboyJS.RomDropFileReader = RomDropFileReader;
+window.GameboyJS.Gameboy = Gameboy;
+window.GameboyJS.Util = Util;
+window.GameboyJS.loadboot = loadboot;
 
+// Initialize the emulator on page load
 document.addEventListener('DOMContentLoaded', function() {
     const canvas = document.getElementById('screen');
     const fileInput = document.getElementById('file');
     const statusElement = document.getElementById('status');
     const gameContainer = document.getElementById('game-container');
+    const errorElement = document.getElementById('error');
     
     // Set initial status
     if (statusElement) {
@@ -24,28 +42,25 @@ document.addEventListener('DOMContentLoaded', function() {
     
     try {
         // Initialize Gameboy with both file input and drag-drop capabilities
-        const gameboy = new GameboyJS.Gameboy(canvas, {
+        const gameboy = new window.GameboyJS.Gameboy(canvas, {
             zoom: 2,
             romReaders: [
-                new GameboyJS.RomFileReader(fileInput),
-                new GameboyJS.RomDropFileReader(gameContainer)
+                new window.GameboyJS.RomFileReader(fileInput),
+                new window.GameboyJS.RomDropFileReader(gameContainer)
             ]
         });
         
         console.log("GameBoy emulator initialized successfully");
         
-        // Add loading indicator
-        fileInput.addEventListener('change', function() {
-            if (statusElement && this.files.length > 0) {
-                statusElement.textContent = 'Loading ROM...';
-            }
-        });
+        // Make sure error is hidden initially
+        if (errorElement) {
+            errorElement.classList.add('hide');
+        }
     } catch (e) {
         console.error("Error initializing GameBoy emulator:", e);
         if (statusElement) {
             statusElement.textContent = 'Error initializing emulator';
         }
-        const errorElement = document.getElementById('error');
         if (errorElement) {
             errorElement.classList.remove('hide');
             errorElement.textContent = e.message || 'Failed to initialize the emulator';
