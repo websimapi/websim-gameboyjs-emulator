@@ -55,6 +55,26 @@
             margin: 20px 0;
             color: #666;
         }
+        #debug-panel {
+            margin-top: 20px;
+            text-align: left;
+            border: 1px solid #ddd;
+            padding: 10px;
+            height: 200px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .debug-entry {
+            margin: 2px 0;
+            padding: 2px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .debug-info { color: #007bff; }
+        .debug-success { color: #28a745; }
+        .debug-warning { color: #ffc107; }
+        .debug-error { color: #dc3545; }
     </style>
 </head>
 <body>
@@ -71,6 +91,10 @@
             <p>Controls: Arrow keys (direction), G (A), B (B), H (Start), N (Select)</p>
         </div>
     </div>
+    
+    <div id="debug-panel">
+        <div class="debug-entry debug-info">Debug log will appear here...</div>
+    </div>
 
     <script type="importmap">
     {
@@ -80,8 +104,57 @@
     }
     </script>
 
+    <script type="module">
+        // Initialize the global debug logger
+        window.DebugLog = {
+            panel: document.getElementById('debug-panel'),
+            
+            info: function(message) {
+                this._log(message, 'info');
+                console.log("[INFO]", message);
+            },
+            
+            success: function(message) {
+                this._log(message, 'success');
+                console.log("[SUCCESS]", message);
+            },
+            
+            warning: function(message) {
+                this._log(message, 'warning');
+                console.warn("[WARNING]", message);
+            },
+            
+            error: function(message, error) {
+                this._log(message, 'error');
+                if (error) {
+                    this._log("Error details: " + (error.stack || error.message || error), 'error');
+                    console.error("[ERROR]", message, error);
+                } else {
+                    console.error("[ERROR]", message);
+                }
+            },
+            
+            _log: function(message, level) {
+                const entry = document.createElement('div');
+                entry.className = `debug-entry debug-${level}`;
+                entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+                this.panel.appendChild(entry);
+                this.panel.scrollTop = this.panel.scrollHeight;
+            },
+            
+            clear: function() {
+                this.panel.innerHTML = '';
+            }
+        };
+        
+        // Expose GameboyJS to the global scope for debugging
+        window.exposeEmulator = function(gameboy) {
+            window.GameboyInstance = gameboy;
+            DebugLog.info("Emulator instance exposed as 'GameboyInstance' in the console");
+        };
+    </script>
+    
     <script type="module" src="js/main.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
