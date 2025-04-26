@@ -13,7 +13,8 @@ const defaultOptions = {
     romReaders: [],
     statusContainerId: 'status',
     gameNameContainerId: 'game-name',
-    errorContainerId: 'error'
+    errorContainerId: 'error',
+    speedMultiplier: 1
 };
 
 export class Gameboy {
@@ -22,6 +23,7 @@ export class Gameboy {
         
         options = options || {};
         this.options = Object.assign({}, defaultOptions, options);
+        this.speedMultiplier = this.options.speedMultiplier;
 
         try {
             var cpu = new CPU(this);
@@ -47,6 +49,7 @@ export class Gameboy {
             this.screen = screen;
             this.input = input;
             this.pad = pad;
+            this.isPaused = false;
 
             this.createRom(this.options.romReaders);
 
@@ -113,6 +116,7 @@ export class Gameboy {
     }
 
     pause(value) {
+        this.isPaused = value;
         if (value) {
             this.setStatus('Game Paused :');
             this.cpu.pause();
@@ -154,6 +158,21 @@ export class Gameboy {
     
     setScreenZoom(value) {
         this.screen.setPixelSize(value);
+    }
+    
+    setSpeedMultiplier(value) {
+        if (window.DebugLog) window.DebugLog.info("Setting speed multiplier to: " + value);
+        this.speedMultiplier = value;
+        this.cpu.setSpeedMultiplier(value);
+        
+        // Adjust audio playback rate if running
+        if (this.cpu.apu) {
+            this.cpu.apu.setPlaybackRate(value);
+        }
+    }
+    
+    getSpeedMultiplier() {
+        return this.speedMultiplier;
     }
     
     handleException(e) {

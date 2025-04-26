@@ -6,6 +6,7 @@ export class APU {
     constructor(memory) {
         this.memory = memory;
         this.enabled = false;
+        this.playbackRate = 1;
 
         AudioContext = window.AudioContext || window.webkitAudioContext;
         var audioContext = new AudioContext();
@@ -14,6 +15,8 @@ export class APU {
         this.channel2 = new Channel1(this, 2, audioContext);
         this.channel3 = new Channel3(this, 3, audioContext);
         this.channel4 = new Channel4(this, 4, audioContext);
+        
+        this.audioContext = audioContext;
     }
 
     connect() {
@@ -26,6 +29,33 @@ export class APU {
         this.channel1.disable();
         this.channel2.disable();
         this.channel3.disable();
+    }
+    
+    setPlaybackRate(rate) {
+        this.playbackRate = rate;
+        
+        // Adjust oscillator frequencies according to the playback rate
+        if (this.channel1 && this.channel1.oscillator) {
+            // Store original frequency if not already stored
+            if (!this.channel1.originalFrequency) {
+                this.channel1.originalFrequency = this.channel1.oscillator.frequency.value;
+            }
+            this.channel1.oscillator.frequency.value = this.channel1.originalFrequency * rate;
+        }
+        
+        if (this.channel2 && this.channel2.oscillator) {
+            if (!this.channel2.originalFrequency) {
+                this.channel2.originalFrequency = this.channel2.oscillator.frequency.value;
+            }
+            this.channel2.oscillator.frequency.value = this.channel2.originalFrequency * rate;
+        }
+        
+        if (this.channel3 && this.channel3.bufferSource) {
+            if (!this.channel3.originalPlaybackRate) {
+                this.channel3.originalPlaybackRate = this.channel3.bufferSource.playbackRate.value;
+            }
+            this.channel3.bufferSource.playbackRate.value = this.channel3.originalPlaybackRate * rate;
+        }
     }
     
     // Updates the states of each channel given the elapsed time
@@ -218,4 +248,3 @@ export class APU {
 var GameboyJS = window.GameboyJS || {};
 GameboyJS.APU = APU;
 window.GameboyJS = GameboyJS;
-

@@ -90,6 +90,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const statusElement = document.getElementById('status');
     const gameContainer = document.getElementById('game-container');
     const errorElement = document.getElementById('error');
+    const speedControl = document.getElementById('speed-control');
+    const speedValue = document.getElementById('speed-value');
+    const resetSpeedButton = document.getElementById('reset-speed');
+    const pauseButton = document.getElementById('pause-button');
+    
+    let gameboy = null;
     
     // Set initial status
     if (statusElement) {
@@ -100,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function() {
         window.DebugLog && window.DebugLog.info("Creating Gameboy instance");
         
         // Initialize Gameboy with both file input and drag-drop capabilities
-        const gameboy = new window.GameboyJS.Gameboy(canvas, {
+        gameboy = new window.GameboyJS.Gameboy(canvas, {
             zoom: 2,
             romReaders: [
                 new window.GameboyJS.RomFileReader(fileInput),
@@ -110,6 +116,27 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Expose gameboy for debugging
         window.exposeEmulator(gameboy);
+        
+        // Setup speed control
+        speedControl.addEventListener('input', function() {
+            const speed = parseFloat(this.value);
+            speedValue.textContent = speed.toFixed(1) + '×';
+            gameboy.setSpeedMultiplier(speed);
+        });
+        
+        // Reset speed button
+        resetSpeedButton.addEventListener('click', function() {
+            speedControl.value = 1;
+            speedValue.textContent = '1×';
+            gameboy.setSpeedMultiplier(1);
+        });
+        
+        // Pause/resume button
+        pauseButton.addEventListener('click', function() {
+            const isPaused = gameboy.isPaused;
+            gameboy.pause(!isPaused);
+            this.textContent = isPaused ? 'Pause' : 'Resume';
+        });
         
         window.DebugLog && window.DebugLog.success("GameBoy emulator initialized successfully");
         

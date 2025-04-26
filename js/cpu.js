@@ -15,6 +15,7 @@ export class CPU {
         this.isHalted = false;
         this.isPaused = false;
         this.usingBootRom = false;
+        this.speedMultiplier = 1;
 
         this.createDevices();
     }
@@ -101,6 +102,10 @@ export class CPU {
 
         return name;
     }
+    
+    setSpeedMultiplier(value) {
+        this.speedMultiplier = value;
+    }
 
     run() {
         if (window.DebugLog) window.DebugLog.info("CPU starting execution");
@@ -123,11 +128,17 @@ export class CPU {
     frame() {
         try {
             if (!this.isPaused) {
-                this.nextFrameTimer = setTimeout(this.frame.bind(this), 1000 / Screen.physics.FREQUENCY);
+                // Calculate frame interval based on speed multiplier
+                const frameInterval = Math.floor(1000 / (Screen.physics.FREQUENCY * this.speedMultiplier));
+                this.nextFrameTimer = setTimeout(this.frame.bind(this), frameInterval);
             }
 
             var vblank = false;
-            while (!vblank) {
+            // Allow more instruction execution based on speed multiplier
+            const maxInstructions = 100000 * this.speedMultiplier;
+            let instructionCount = 0;
+            
+            while (!vblank && instructionCount < maxInstructions) {
                 var oldInstrCount = this.clock.c;
                 if (!this.isHalted) {
                     var opcode = this.fetchOpcode();
@@ -156,6 +167,8 @@ export class CPU {
                 this.input.update();
                 this.apu.update(elapsed);
                 this.checkInterrupt();
+                
+                instructionCount++;
             }
             this.clock.c = 0;
         } catch (e) {
