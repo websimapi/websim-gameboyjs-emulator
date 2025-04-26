@@ -4,21 +4,72 @@
     <meta charset="UTF-8">
     <title>GameboyJS Emulator</title>
     <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
         canvas {
             border: 1px solid #333;
+            margin: 10px auto;
+            display: block;
         }
         .hide {
             display: none;
         }
+        #game-container {
+            position: relative;
+            width: fit-content;
+            margin: 0 auto;
+            padding: 10px;
+            border: 2px dashed #ccc;
+            border-radius: 5px;
+            transition: border-color 0.3s;
+        }
+        #game-container.drag-active {
+            border-color: #007bff;
+            background-color: rgba(0, 123, 255, 0.1);
+        }
+        #status {
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        #game-name {
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        #error {
+            color: red;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #ffeeee;
+            border-radius: 5px;
+        }
+        #file {
+            margin: 10px auto;
+            display: block;
+        }
+        .instructions {
+            margin: 20px 0;
+            color: #666;
+        }
     </style>
 </head>
 <body>
+    <h1>GameboyJS Emulator</h1>
+    
     <div id="game-container">
-        <div id="status"></div>
+        <div id="status">Select a ROM file to play</div>
         <div id="game-name"></div>
         <canvas id="screen"></canvas>
         <div id="error" class="hide"></div>
         <input type="file" id="file" accept=".gb,.gbc">
+        <div class="instructions">
+            <p>Drag and drop ROM files here or use the file selector above</p>
+            <p>Controls: Arrow keys (direction), G (A), B (B), H (Start), N (Select)</p>
+        </div>
     </div>
 
     <script type="importmap">
