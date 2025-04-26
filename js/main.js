@@ -1,6 +1,3 @@
-import { GameboyJS } from './gameboy.js';
-import { RomDropFileReader } from './romdropfilereader.js';
-
 document.addEventListener('DOMContentLoaded', function() {
     const canvas = document.getElementById('screen');
     const fileInput = document.getElementById('file');
@@ -16,7 +13,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const gameboy = new GameboyJS.Gameboy(canvas, {
         zoom: 2,
         romReaders: [
-            new RomDropFileReader(gameContainer)
+            new GameboyJS.RomFileReader(fileInput),
+            new GameboyJS.RomDropFileReader(gameContainer)
         ]
     });
     

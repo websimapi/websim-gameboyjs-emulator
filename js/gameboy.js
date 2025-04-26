@@ -44,15 +44,15 @@ export class Gameboy {
 
     // Create the ROM object and bind one or more readers
     createRom(readers) {
-        var rom = new Rom(this);
+        this.rom = new Rom(this);
         if (readers.length == 0) {
             // add the default rom reader
             var romReader = new RomFileReader();
-            rom.addReader(romReader);
+            this.rom.addReader(romReader);
         } else {
             for (var i in readers) {
                 if (readers.hasOwnProperty(i)) {
-                    rom.addReader(readers[i]);
+                    this.rom.addReader(readers[i]);
                 }
             }
         }
@@ -131,4 +131,3 @@ export class Gameboy {
 var GameboyJS = window.GameboyJS || {};
 GameboyJS.Gameboy = Gameboy;
 export { GameboyJS };
-

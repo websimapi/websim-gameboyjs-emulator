@@ -72,7 +72,6 @@ export class Memory {
         return this[address];
     }
 
-    // Device ram accessor
     deviceram(address, value) {
         if (address < Memory.addresses.DEVICE_START || address > Memory.addresses.DEVICE_END) {
             throw 'Device RAM access in out of bounds address ' + address;
@@ -150,4 +149,3 @@ const apuMask = [
 var GameboyJS = window.GameboyJS || {};
 GameboyJS.Memory = Memory;
 window.GameboyJS = GameboyJS;
-
