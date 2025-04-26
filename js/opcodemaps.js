@@ -4,7 +4,7 @@ import { cpuOps } from './cpuops.js';
 // CPU operations are implemented separately
 // The cbmap object holds operations for CB prefixed opcodes (0xCB00 to 0xCBFF)
 // Non existent opcodes are commented out and marked empty
-const map = {
+export const map = {
     0x00: function(p){p.clock.c += 4;},
     0x01: function(p){cpuOps.LDrrnn(p, 'B', 'C');},
     0x02: function(p){cpuOps.LDrrar(p, 'B', 'C', 'A');},
@@ -278,7 +278,7 @@ const map = {
     0xFF: function(p){cpuOps.RSTn(p, 0x38);}
 };
 
-const cbmap = {
+export const cbmap = {
     0x00: function(p){cpuOps.RLCr(p, 'B');},
     0x01: function(p){cpuOps.RLCr(p, 'C');},
     0x02: function(p){cpuOps.RLCr(p, 'D');},
@@ -551,10 +551,3 @@ const cbmap = {
     0xFE: function(p){cpuOps.SETirra(p, 7, 'H', 'L');},
     0xFF: function(p){cpuOps.SETir(p, 7, 'A');}
 };
-
-// Add to GameboyJS namespace
-var GameboyJS = window.GameboyJS || {};
-GameboyJS.opcodeMap = map;
-GameboyJS.opcodeCbmap = cbmap;
-window.GameboyJS = GameboyJS;
-
